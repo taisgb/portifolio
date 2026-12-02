@@ -1,13 +1,32 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import { HeroTitle, Marquee, Browser } from '@/components/Bits';
 import { RevealHeading } from '@/components/Reveal';
 import CardStack from '@/components/CardStack';
 import ProcessLine from '@/components/ProcessLine';
+import ContactLinks from '@/components/ContactLinks';
+import JsonLd from '@/components/JsonLd';
 import { dict, isLang } from '@/content/i18n';
 import { site } from '@/content/site';
+import { homeFaq } from '@/content/faq';
+import { services, servicePath } from '@/content/services';
+import { buildMetadata, homeGraph, paths } from '@/content/seo';
 import { archive, marquee, projects, skills, steps } from '@/content/projects';
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  return buildMetadata({
+    lang,
+    title: dict[lang].metaTitle,
+    description: dict[lang].metaDescription,
+    paths: paths.home,
+    isHome: true,
+    image: { url: site.ogImage, alt: dict[lang].metaTitle, width: 1200, height: 630 },
+  });
+}
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -16,20 +35,37 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
   return (
     <>
+      <JsonLd data={homeGraph(lang)} />
       <section className="hero">
         <Header lang={lang} />
         <div className="container hero-body" id="conteudo">
           <HeroTitle text={t.heroTitle} />
           <div className="hero-foot">
             <p>{t.heroLead}</p>
-            <a href="#projetos" className="btn" style={{ ['--shadow' as string]: '#fff' }}>
-              {t.ctaProjects}
+            <a href="#servicos" className="btn" style={{ ['--shadow' as string]: '#fff' }} data-track="cta-servicos">
+              {t.ctaServices}
             </a>
           </div>
         </div>
       </section>
 
       <Marquee items={marquee} />
+
+      <section id="servicos" className="container section" aria-labelledby="servicos-titulo">
+        <RevealHeading className="section-title">
+          <span id="servicos-titulo">{t.servicesTitle}</span>
+        </RevealHeading>
+        <p className="section-lead">{t.servicesLead}</p>
+        <div className="skills services">
+          {services.map((s) => (
+            <Link key={s.id} href={servicePath(s, lang)} className="skill" data-track={`servico-${s.id}`}>
+              <h3>{s.name[lang]}</h3>
+              <p>{s.short[lang]}</p>
+              <span className="skill-more">{t.learnMore}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section id="projetos" className="container section" aria-labelledby="projetos-titulo">
         <RevealHeading className="section-title">
@@ -115,6 +151,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <RevealHeading className="section-title">
           <span id="skills-titulo">{t.skillsTitle}</span>
         </RevealHeading>
+        <p className="section-lead">{t.skillsLead}</p>
         <div className="skills">
           {skills.map((s) => (
             <div key={s.title.pt} className="skill">
@@ -159,17 +196,25 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </ProcessLine>
       </section>
 
+      <section className="container section" aria-labelledby="faq-titulo">
+        <RevealHeading className="section-title">
+          <span id="faq-titulo">{t.faqTitle}</span>
+        </RevealHeading>
+        <ul className="did faq">
+          {homeFaq.map((f) => (
+            <li key={f.q.pt}>
+              <h3>{f.q[lang]}</h3>
+              <p>{f.a[lang]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="contato" className="contact" aria-label={t.navContact}>
         <div className="container">
           <RevealHeading>{t.contactTitle}</RevealHeading>
           <p className="contact-lead">{t.contactLead}</p>
-          <div className="contact-links">
-            <a href={site.whatsapp} className="btn" target="_blank" rel="noopener noreferrer">
-              {t.whatsapp}
-            </a>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <a href={site.phoneHref}>{site.phone}</a>
-          </div>
+          <ContactLinks lang={lang} />
           <p className="footer">{t.footer}</p>
         </div>
       </section>

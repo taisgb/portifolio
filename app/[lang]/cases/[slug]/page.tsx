@@ -5,8 +5,12 @@ import Header from '@/components/Header';
 import { Browser } from '@/components/Bits';
 import { RevealHeading } from '@/components/Reveal';
 import { dict, isLang, langs } from '@/content/i18n';
-import { site } from '@/content/site';
 import { projects } from '@/content/projects';
+import { imageSizes } from '@/content/images';
+import { serviceById, servicePath } from '@/content/services';
+import { buildMetadata, caseGraph, paths } from '@/content/seo';
+import ContactLinks from '@/components/ContactLinks';
+import JsonLd from '@/components/JsonLd';
 
 export const dynamicParams = false;
 
@@ -18,11 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang, slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   if (!isLang(lang) || !p) return {};
-  return {
-    title: `${p.name} | Taís Guimarães`,
-    description: p.desc[lang],
-    alternates: { canonical: `${site.url}/${lang}/cases/${p.slug}/` },
-  };
+  return buildMetadata({
+    lang,
+    title: p.metaTitle[lang],
+    description: p.metaDescription[lang],
+    paths: paths.case(p.slug),
+    image: { url: p.cover, alt: p.coverAlt[lang], ...(imageSizes[p.cover] ? { width: imageSizes[p.cover].w, height: imageSizes[p.cover].h } : {}) },
+  });
 }
 
 export default async function Case({ params }: { params: Promise<{ lang: string; slug: string }> }) {
@@ -35,11 +41,13 @@ export default async function Case({ params }: { params: Promise<{ lang: string;
   const t = dict[lang];
   const challenge = p.challenge?.[lang]?.trim();
   const result = p.result?.[lang]?.trim();
+  const related = p.services.map((id) => serviceById(id)).filter((x): x is NonNullable<typeof x> => Boolean(x));
 
   return (
     <>
+      <JsonLd data={caseGraph(lang, p)} />
       <section className="case-hero" style={{ ['--bg' as string]: p.color, ['--fg' as string]: p.ink }}>
-        <Header lang={lang} />
+        <Header lang={lang} switchHref={paths.case(p.slug)} />
         <div className="container case-top" id="conteudo">
           <Link href={`/${lang}/#projetos`} className="back">
             {t.back}
@@ -67,7 +75,7 @@ export default async function Case({ params }: { params: Promise<{ lang: string;
       <div className="container case-cover">
         <Browser
           src={p.cover}
-          alt={`${p.name}: ${p.headline[lang]}`}
+          alt={p.coverAlt[lang]}
           lang={lang}
           label={p.url ? p.url.replace(/^https?:\/\//, '') : p.name}
         />
@@ -120,8 +128,34 @@ export default async function Case({ params }: { params: Promise<{ lang: string;
           <div className="gallery">
             {p.gallery.map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt={`${p.name}, ${i + 1}`} loading="lazy" />
+              <img
+                key={src}
+                src={src}
+                alt={p.galleryAlt?.[i]?.[lang] ?? `${p.name}, ${i + 1}`}
+                width={imageSizes[src]?.w}
+                height={imageSizes[src]?.h}
+                loading="lazy"
+                decoding="async"
+              />
             ))}
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="container case-block" aria-label={t.otherServicesTitle}>
+          <RevealHeading>{t.relatedServicesTitle}</RevealHeading>
+          <div className="case-block-body">
+            <ul className="did">
+              {related.map((sv) => (
+                <li key={sv.id}>
+                  <h3>
+                    <Link href={servicePath(sv, lang)}>{sv.name[lang]}</Link>
+                  </h3>
+                  <p>{sv.short[lang]}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
@@ -143,13 +177,7 @@ export default async function Case({ params }: { params: Promise<{ lang: string;
       <section className="contact" aria-label={t.navContact}>
         <div className="container">
           <RevealHeading>{t.caseContactTitle}</RevealHeading>
-          <div className="contact-links" style={{ marginTop: 32 }}>
-            <a href={site.whatsapp} className="btn" target="_blank" rel="noopener noreferrer">
-              {t.whatsapp}
-            </a>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <a href={site.phoneHref}>{site.phone}</a>
-          </div>
+          <ContactLinks lang={lang} style={{ marginTop: 32 }} />
           <p className="footer">{t.footer}</p>
         </div>
       </section>

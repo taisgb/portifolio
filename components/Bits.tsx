@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { dict, type Lang } from '@/content/i18n';
+import { imageSizes } from '@/content/images';
 
 /** Título principal: cada palavra sobe de uma máscara ao carregar a página. */
 export function HeroTitle({ text, className }: { text: string; className?: string }) {
@@ -50,7 +51,7 @@ export function Browser({ src, alt, lang, label }: { src: string; alt: string; l
       </div>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} loading="lazy" className="browser-img" />
+        <img src={src} alt={alt} loading="lazy" decoding="async" width={imageSizes[src]?.w} height={imageSizes[src]?.h} className="browser-img" />
       ) : (
         <div className="browser-empty">{dict[lang].imagePlaceholder}</div>
       )}

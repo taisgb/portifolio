@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/figtree';
+import '../globals.css';
+import Analytics from '@/components/Analytics';
 import { dict, isLang, langs } from '@/content/i18n';
-import { site } from '@/content/site';
+import { site, tracking } from '@/content/site';
 
 export function generateStaticParams() {
   return langs.map((lang) => ({ lang }));
@@ -9,20 +13,12 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
-  const { lang } = await params;
-  if (!isLang(lang)) return {};
-  const t = dict[lang];
-  return {
-    title: t.metaTitle,
-    description: t.metaDescription,
-    alternates: {
-      canonical: `${site.url}/${lang}/`,
-      languages: { 'pt-BR': `${site.url}/pt/`, en: `${site.url}/en/` },
-    },
-    openGraph: { title: t.metaTitle, description: t.metaDescription, url: `${site.url}/${lang}/`, locale: lang === 'pt' ? 'pt_BR' : 'en_US', type: 'website' },
-  };
-}
+// Metadados padrão. Cada página define os seus (title, description, canonical, hreflang, Open Graph).
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  icons: { icon: '/icon.svg' },
+  ...(tracking.searchConsoleVerification ? { verification: { google: tracking.searchConsoleVerification } } : {}),
+};
 
 export default async function LangLayout({
   children,
@@ -34,11 +30,14 @@ export default async function LangLayout({
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <div lang={lang === 'pt' ? 'pt-BR' : 'en'}>
-      <a href="#conteudo" className="skip-link">
-        {dict[lang].skip}
-      </a>
-      {children}
-    </div>
+    <html lang={lang === 'pt' ? 'pt-BR' : 'en'}>
+      <body>
+        <a href="#conteudo" className="skip-link">
+          {dict[lang].skip}
+        </a>
+        {children}
+        <Analytics gaId={tracking.gaId} />
+      </body>
+    </html>
   );
 }

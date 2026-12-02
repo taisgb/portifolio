@@ -25,9 +25,9 @@ Tudo fica em `content/`:
 
 ### Imagens dos projetos
 
-1. Coloque o arquivo em `public/projects/` (ex.: `public/projects/alt3ntique-capa.jpg`).
-2. Em `content/projects.ts`, escreva o caminho no projeto: `cover: '/projects/alt3ntique-capa.jpg'`.
-3. Outras telas do case: `gallery: ['/projects/alt3ntique-1.jpg', '/projects/alt3ntique-2.jpg']`.
+1. Coloque o arquivo em `public/projects/` (ex.: `public/projects/alt3ntique-capa.webp`).
+2. Em `content/projects.ts`, escreva o caminho no projeto: `cover: '/projects/alt3ntique-capa.webp'`.
+3. Outras telas do case: `gallery: ['/projects/alt3ntique-1.webp', '/projects/alt3ntique-2.webp']`.
 
 Tamanho recomendado: 1600 px de largura, proporção 16:10 (a capa é cortada nessa proporção).
 Sem imagem, aparece uma moldura de navegador com um aviso no lugar.
@@ -42,6 +42,10 @@ sempre em `{ pt: '...', en: '...' }`. Seção vazia não aparece na página.
 - `url` de cada projeto: endereço do site publicado. Vazio = sem botão "Visitar".
 - Novo projeto: copie um bloco de `projects`, troque o `slug` (vira `/pt/cases/<slug>/`) e preencha os campos.
 - Cores do cartão: `color` (fundo) e `ink` (texto). Use a paleta de `app/globals.css` ou outra com contraste mínimo de 4,5:1.
+
+## SEO
+
+Serviços, metadados, JSON-LD, sitemap, analytics e checklists estão em [SEO.md](SEO.md).
 
 ## Animações
 

@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { dict, type Lang } from '@/content/i18n';
 
-export default function Header({ lang }: { lang: Lang }) {
+export default function Header({ lang, switchHref }: { lang: Lang; switchHref?: { pt: string; en: string } }) {
   const t = dict[lang];
   const pathname = usePathname() || `/${lang}/`;
-  const swap = (target: Lang) => pathname.replace(/^\/(pt|en)/, `/${target}`);
+  const swap = (target: Lang) => switchHref?.[target] ?? pathname.replace(/^\/(pt|en)/, `/${target}`);
   const [menuOpen, setMenuOpen] = useState(false);
   const navId = useId();
   const headerRef = useRef<HTMLElement>(null);
@@ -60,6 +60,7 @@ export default function Header({ lang }: { lang: Lang }) {
       </button>
 
       <nav id={navId} aria-label={lang === 'pt' ? 'Principal' : 'Main navigation'} className="site-nav" data-open={menuOpen}>
+        <Link href={`/${lang}/#servicos`} onClick={() => setMenuOpen(false)}>{t.navServices}</Link>
         <Link href={`/${lang}/#projetos`} onClick={() => setMenuOpen(false)}>{t.navProjects}</Link>
         <Link href={`/${lang}/#sobre`} onClick={() => setMenuOpen(false)}>{t.navAbout}</Link>
         <Link href={`/${lang}/#contato`} onClick={() => setMenuOpen(false)}>{t.navContact}</Link>
