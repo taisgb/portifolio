@@ -446,3 +446,16 @@ a.row:hover { padding-left: 16px; color: var(--yellow); }
   .btn:hover, .skill:hover, .card:hover .browser, .next:hover, .next:hover .btn { transform: none; }
   .did li:hover { transform: none; }
 }
+
+/* ---- Serviços e SEO ---- */
+.section-lead { max-width: 36em; font-size: 22px; margin-bottom: 32px; }
+a.skill { display: block; text-decoration: none; }
+a.skill:focus-visible { outline-offset: 6px; }
+.skill-more { display: inline-block; margin-top: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.services .skill:nth-child(5) { background: var(--pink); color: var(--ink); }
+.services .skill:nth-child(6) { background: var(--green); color: var(--ink); }
+.did a { text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.did.faq li:hover, ol.did li:hover { transform: none; }
+.service-top h1 { font-size: clamp(40px, 7.4vw, 112px); line-height: 0.96; }
+@media (max-width: 899px) { .section-lead { font-size: 18px; margin-bottom: 24px; } }
+@media (max-width: 560px) { .case-top.service-top h1 { font-size: clamp(34px, 9.6vw, 56px); } }

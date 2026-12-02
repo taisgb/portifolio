@@ -8,4 +8,14 @@ export const site = {
   whatsapp: 'https://wa.me/557131909887',
   linkedin: '', // ex.: 'https://www.linkedin.com/in/seu-perfil'
   github: '', // ex.: 'https://github.com/seu-usuario'
+  // Link público do Perfil da Empresa no Google (depois de criado/verificado). Vazio = não entra no schema.
+  googleBusinessProfile: '',
+  // Imagem padrão de compartilhamento (1200x630) em /public
+  ogImage: '/og-default.png',
+};
+
+// Monitoramento. Defina no build (ex.: .env.local ou painel da hospedagem). Vazio = desligado.
+export const tracking = {
+  gaId: process.env.NEXT_PUBLIC_GA_ID || '', // ex.: G-XXXXXXXXXX
+  searchConsoleVerification: process.env.NEXT_PUBLIC_GSC_VERIFICATION || '', // conteúdo da meta google-site-verification
 };
